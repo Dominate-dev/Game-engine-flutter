@@ -160,6 +160,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+      await tester.pump();
     }
   }
 
@@ -319,6 +322,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+      await tester.pump();
     }
 
     testWidgets('it opens the picker on my turn', (tester) async {
@@ -422,6 +428,9 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+      await tester.pump();
       expect(find.byType(RoundLottieDialog), findsNothing);
     });
 
@@ -433,6 +442,9 @@ void main() {
       expect(find.text('Start\nIncreasing'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 2000));
+      await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
       await tester.pump();
     });
 
@@ -449,6 +461,9 @@ void main() {
       expect(find.byType(RoundLottieDialog), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 2000));
+      await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
       await tester.pump();
 
       // Another bid rebuilds the screen; the overlay must not come back.
@@ -474,6 +489,9 @@ void main() {
 
       expect(find.text('Start\nIncreasing'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 2000));
+      await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
       await tester.pump();
     });
   });

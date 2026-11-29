@@ -210,6 +210,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
+    // Fast pacing fades the closed intro banner out before it leaves.
+    await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+    await tester.pump();
 
     return (
       container: container,
@@ -351,6 +354,8 @@ void main() {
       await tester.pump();
       expect(find.byType(RoundLottieDialog), findsOneWidget, reason: 'sanity');
       await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
       await tester.pump();
       expect(find.byType(RoundLottieDialog), findsNothing, reason: 'sanity');
 

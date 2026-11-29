@@ -457,6 +457,9 @@ void main() {
         // is unambiguous.
         await tester.pump(const Duration(milliseconds: 2000));
         await tester.pump();
+        // Fast pacing fades a closed banner out before it leaves the tree.
+        await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+        await tester.pump();
         expect(find.byType(RoundLottieDialog), findsNothing);
 
         // Sanity check first: the direct hub pipeline really does reach
@@ -473,6 +476,9 @@ void main() {
         // Let it retire before ending the game, so what follows is
         // unambiguous.
         await tester.pump(const Duration(milliseconds: 1500));
+        await tester.pump();
+        // Fast pacing fades a closed banner out before it leaves the tree.
+        await tester.pump(RoundSubPanelLayer.exitDuration * 2);
         await tester.pump();
         expect(find.byType(RoundLottieDialog), findsNothing);
 

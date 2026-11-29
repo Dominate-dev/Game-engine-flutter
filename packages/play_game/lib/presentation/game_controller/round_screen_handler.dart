@@ -325,6 +325,13 @@ extension RoundScreenHandler on GameController {
     Map<String, dynamic>? data,
     Future<void> Function({required Widget child, bool barrierDismissible}) showDialog,
   ) {
+    // Fast pacing: in What Do You Know and Auction the timer starts right
+    // behind the turn banner, so a "start timer" banner only repeated what
+    // the running clock shows and crowded the turn message off the screen.
+    if (GamePace.fast &&
+        (_s.phase == GamePhase.wdyk || _s.phase == GamePhase.auction)) {
+      return;
+    }
     if (_s.phase == GamePhase.auction) {
       onAuctionTimeStarted(showDialog);
       return;

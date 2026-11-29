@@ -22,6 +22,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:coreapp/coreapp.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,34 +51,95 @@ class RoundSubPanel {
 /// `showDialog`'s did. `_enqueueRoundDialog` / `_roundDialogChain` are
 /// untouched and cannot tell the difference.
 class RoundSubPanelController extends AutoDisposeNotifier<RoundSubPanel?> {
+  /// The shortest time a banner stays up before another may replace it.
+  ///
+  /// Without it a turn change, a timer message and a result could replace
+  /// each other within a second, each cut off before it could be read, which
+  /// made a fast game look hurried rather than quick.
+  static const minVisible = Duration(milliseconds: 1000);
+
   Completer<void>? _completer;
   int _nextToken = 0;
 
+  /// When the showing banner came up.
+  DateTime? _shownAt;
+
+  /// Brings in the waiting banner once the showing one has had its time.
+  Timer? _settling;
+
+  /// The one banner waiting for the showing one to settle. A newer arrival
+  /// replaces it: the game never falls behind its own messages.
+  ({Widget child, Completer<void> completer})? _waiting;
+
   @override
   RoundSubPanel? build() {
-    ref.onDispose(_finish);
+    ref.onDispose(() {
+      _settling?.cancel();
+      _releaseWaiting();
+      _finish();
+    });
     return null;
   }
 
   /// Shows [child] and returns the future the caller awaits.
+  ///
+  /// With fast pacing, if a banner has been up for less than [minVisible],
+  /// [child] waits until
+  /// it has, then replaces it. Of several that arrive meanwhile only the
+  /// newest is shown; the others' futures complete at once. Classic pacing
+  /// queues its overlays itself and never asks for two at once.
   Future<void> show(Widget child) {
+    final completer = Completer<void>();
+    final shownAt = _shownAt;
+    final age = shownAt == null ? null : clock.now().difference(shownAt);
+    if (GamePace.fast && state != null && age != null && age < minVisible) {
+      _releaseWaiting();
+      _waiting = (child: child, completer: completer);
+      _settling ??= Timer(minVisible - age, _showWaiting);
+      return completer.future;
+    }
+    _present(child, completer);
+    return completer.future;
+  }
+
+  void _present(Widget child, Completer<void> completer) {
     // The queue never asks for two at once, but an unqueued caller could:
     // release the previous waiter rather than leaving its future hanging
     // forever, which would stall the round's whole chain.
     _finish();
-    final completer = Completer<void>();
     _completer = completer;
+    _shownAt = clock.now();
     state = RoundSubPanel(token: _nextToken++, child: child);
-    return completer.future;
   }
 
-  /// Removes the overlay [token] names, if it is still the one showing.
+  void _showWaiting() {
+    _settling?.cancel();
+    _settling = null;
+    final waiting = _waiting;
+    _waiting = null;
+    if (waiting != null) {
+      _present(waiting.child, waiting.completer);
+    }
+  }
+
+  void _releaseWaiting() {
+    final waiting = _waiting;
+    _waiting = null;
+    if (waiting != null && !waiting.completer.isCompleted) {
+      waiting.completer.complete();
+    }
+  }
+
+  /// Removes the overlay [token] names, if it is still the one showing. A
+  /// banner waiting behind it is shown straight away.
   void dismiss(int token) {
     if (state?.token != token) {
       return;
     }
     _finish();
     state = null;
+    _shownAt = null;
+    _showWaiting();
   }
 
   void _finish() {
@@ -125,8 +187,12 @@ class RoundSubPanelScope extends InheritedWidget {
 class RoundSubPanelLayer extends ConsumerStatefulWidget {
   const RoundSubPanelLayer({super.key});
 
-  /// Matches the Material dialog route's own entrance (`Curves.easeOut`).
-  static const fadeDuration = Duration(milliseconds: 150);
+  /// Classic: matches the Material dialog route's own entrance.
+  static const classicFadeDuration = Duration(milliseconds: 150);
+
+  /// Fast: how long a banner takes to come in, and to go.
+  static const enterDuration = Duration(milliseconds: 380);
+  static const exitDuration = Duration(milliseconds: 240);
 
   @override
   ConsumerState<RoundSubPanelLayer> createState() => _RoundSubPanelLayerState();
@@ -181,7 +247,67 @@ class _RoundSubPanelLayerState extends ConsumerState<RoundSubPanelLayer> {
     final panel = ref.watch(roundSubPanelProvider);
     // A route on its way out takes its overlay with it, in the same frame the
     // pop happens — before the exit transition, not after it.
-    if (panel == null || _route?.isActive == false) {
+    if (_route?.isActive == false) {
+      return const SizedBox.shrink();
+    }
+    if (!GamePace.fast) {
+      return _classicOverlay(panel);
+    }
+    // Banners slide and fade in, and fade out, rather than popping in and
+    // out: the outgoing one is nearly gone before the next one arrives, so a
+    // replacement reads as one message handing over to the next.
+    return AnimatedSwitcher(
+      duration: RoundSubPanelLayer.enterDuration,
+      reverseDuration: RoundSubPanelLayer.exitDuration,
+      switchInCurve: const Interval(0.35, 1, curve: Curves.easeOutCubic),
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.expand,
+        children: [...previous, if (current != null) current],
+      ),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, -0.04),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: panel == null
+          ? const SizedBox.shrink(key: ValueKey('no-round-panel'))
+          : RoundSubPanelScope(
+              // Keyed by token so a replacement overlay gets a fresh State —
+              // its auto-dismiss timer starts from the beginning, the way a
+              // new dialog route's would.
+              key: ValueKey(panel.token),
+              dismiss: () =>
+                  ref.read(roundSubPanelProvider.notifier).dismiss(panel.token),
+              // A slim banner across the top strip (over the settings row and
+              // the round title, which never change mid-round) that never
+              // takes a tap. The scoreboard, timer, question, answers and the
+              // round's own controls stay visible and playable.
+              child: IgnorePointer(
+                child: Align(
+                  alignment: const Alignment(0, -0.74),
+                  child: FractionallySizedBox(
+                    widthFactor: 0.94,
+                    heightFactor: 0.12,
+                    child: panel.child is RoundLottieDialog
+                        ? (panel.child as RoundLottieDialog).asBanner()
+                        : panel.child,
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  /// Classic pacing: the overlay the released apps show, unchanged — a modal
+  /// card over a scrim that swallows taps, with a short fade in.
+  Widget _classicOverlay(RoundSubPanel? panel) {
+    if (panel == null) {
       return const SizedBox.shrink();
     }
     return RoundSubPanelScope(
@@ -193,35 +319,15 @@ class _RoundSubPanelLayerState extends ConsumerState<RoundSubPanelLayer> {
       child: TweenAnimationBuilder<double>(
         key: ValueKey(panel.token),
         tween: Tween<double>(begin: 0, end: 1),
-        duration: RoundSubPanelLayer.fadeDuration,
+        duration: RoundSubPanelLayer.classicFadeDuration,
         curve: Curves.easeOut,
-        builder: (context, value, child) => Opacity(
-          opacity: value,
-          child: child,
+        builder: (context, value, child) => Opacity(opacity: value, child: child),
+        child: Stack(
+          children: [
+            const ModalBarrier(dismissible: false, color: Colors.black54),
+            panel.child,
+          ],
         ),
-        child: GamePace.fast
-            // A slim banner across the top strip (over the settings row and
-            // the round title, which never change mid-round) that never takes
-            // a tap. The scoreboard, timer, question, answers and the round's
-            // own controls stay visible and playable.
-            ? IgnorePointer(
-                child: Align(
-                  alignment: const Alignment(0, -0.74),
-                  child: FractionallySizedBox(
-                    widthFactor: 0.94,
-                    heightFactor: 0.12,
-                    child: panel.child is RoundLottieDialog
-                        ? (panel.child as RoundLottieDialog).asBanner()
-                        : panel.child,
-                  ),
-                ),
-              )
-            : Stack(
-                children: [
-                  const ModalBarrier(dismissible: false, color: Colors.black54),
-                  panel.child,
-                ],
-              ),
       ),
     );
   }

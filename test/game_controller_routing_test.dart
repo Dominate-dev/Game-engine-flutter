@@ -553,11 +553,13 @@ void main() {
       notifier().onChangeTurn({'playerId': '47'}, record);
 
       // WDYK overlays are sequenced rather than stacked, so let them drain.
-      for (var i = 0; i < 20 && shown.length < 6; i++) {
+      for (var i = 0; i < 20 && shown.length < 5; i++) {
         await Future<void>.delayed(Duration.zero);
       }
 
-      expect(shown.length, 6);
+      // Five, not six: with fast pacing TimeStarted raises no banner in What
+      // Do You Know (steady_round_messages_test.dart).
+      expect(shown.length, 5);
     });
 
     test('the controller hub path applies state without a dialog surface',

@@ -211,6 +211,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
+    // Fast pacing fades the closed intro banner out before it leaves.
+    await tester.pump(RoundSubPanelLayer.exitDuration * 2);
+    await tester.pump();
   }
 
   testWidgets(
@@ -305,6 +308,9 @@ void main() {
       // The round dialog's own dismiss timer runs its course independently
       // of GameOver/the result dialog.
       await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      // Fast pacing fades a closed banner out before it leaves the tree.
+      await tester.pump(RoundSubPanelLayer.exitDuration * 2);
       await tester.pump();
       expect(find.byType(RoundLottieDialog), findsNothing, reason: 'sanity');
 

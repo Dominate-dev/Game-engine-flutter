@@ -4,8 +4,9 @@
 // over a dark barrier that swallowed taps, and the server waited for each
 // one. A turn change, a correct answer and a penalty arriving together took
 // four to five seconds to clear before the player could act. With fast
-// pacing each message shows at once (the newest replaces the last), lasts a
-// little over half as long, and never takes a tap.
+// pacing no message waits behind another for long (see
+// steady_round_messages_test.dart for the pacing between them), each lasts
+// four fifths as long, and none takes a tap.
 
 import 'dart:async';
 
@@ -157,17 +158,17 @@ void main() {
           reason: 'nothing queues behind an open message');
     });
 
-    testWidgets('messages are a little over half their classic length',
+    testWidgets('messages last four fifths of their classic length',
         (tester) async {
       await enterRound(tester);
 
       notifier().onChangeTurn({'arg0': _localId}, recorder.show);
       await tester.pump();
-      expect(recorder.last<RoundLottieDialog>().timer, 825); // classic 1500
+      expect(recorder.last<RoundLottieDialog>().timer, 1200); // classic 1500
 
       notifier().onPenalty({'playerId': _localId, 'type': 2}, recorder.show);
       await tester.pump();
-      expect(recorder.last<RoundLottieDialog>().timer, 1100); // classic 2000
+      expect(recorder.last<RoundLottieDialog>().timer, 1600); // classic 2000
     });
   });
 
