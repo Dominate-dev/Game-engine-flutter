@@ -255,7 +255,11 @@ class JudgeController extends AutoDisposeNotifier<JudgeState> {
       case PlayGameHubEvents.playerPassed:
         _call(JudgeCallKind.pass, _arg(data, 0) ?? state.turn);
       case PlayGameHubEvents.roundFinished:
-        state = state.copyWith(clearTimer: true, clearAuction: true);
+        state = state.copyWith(
+          clearTimer: true,
+          clearAuction: true,
+          roundOver: true,
+        );
       case PlayGameHubEvents.nextRoundStarted:
         _onNextRound(data);
       case PlayGameHubEvents.auctionBiddingPhaseStarted:
@@ -287,6 +291,10 @@ class JudgeController extends AutoDisposeNotifier<JudgeState> {
           auctionStep: JudgeAuctionStep.confirming,
           clearTimer: true,
         );
+      case PlayGameHubEvents.playerWonAuctionRound:
+        // The question is settled: nothing to tap until the server opens the
+        // next bidding phase or ends the round.
+        state = state.copyWith(clearAuction: true);
       case PlayGameHubEvents.gameOver:
         _onGameOver(data);
       case PlayGameHubEvents.gameFinished:
@@ -490,6 +498,7 @@ class JudgeController extends AutoDisposeNotifier<JudgeState> {
       turn: JudgeRound.isScoringRace(round) ? CreatedGame.allowAllTurn : '',
       clearTimer: true,
       clearAuction: true,
+      roundOver: false,
       game: state.game?.copyWith(type: round, clearCurrentQuestion: true),
     );
   }

@@ -65,6 +65,7 @@ class JudgeState {
     this.lastCall,
     this.busy = false,
     this.awaiting = false,
+    this.roundOver = false,
     this.failed = false,
   });
 
@@ -102,6 +103,11 @@ class JudgeState {
   /// "Start timer" in that gap would start the clock on a question that is
   /// already over.
   final bool awaiting;
+
+  /// The round has finished and the next has not started (RoundFinished, then
+  /// a pause, then NextRoundStarted). The last question's controls stay away:
+  /// they would act on a round that is over.
+  final bool roundOver;
 
   /// The game could not be created or started.
   final bool failed;
@@ -146,6 +152,7 @@ class JudgeState {
     JudgeCall? lastCall,
     bool? busy,
     bool? awaiting,
+    bool? roundOver,
     bool? failed,
   }) {
     return JudgeState(
@@ -163,6 +170,7 @@ class JudgeState {
       lastCall: lastCall ?? this.lastCall,
       busy: busy ?? this.busy,
       awaiting: awaiting ?? this.awaiting,
+      roundOver: roundOver ?? this.roundOver,
       failed: failed ?? this.failed,
     );
   }

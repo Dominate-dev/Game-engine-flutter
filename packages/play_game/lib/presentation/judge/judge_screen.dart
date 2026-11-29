@@ -374,6 +374,9 @@ class _JudgeScreenState extends BaseState<JudgeScreen> {
         child: Center(child: CircularProgressIndicator(color: AppColors.white)),
       );
     }
+    if (state.roundOver) {
+      return const SizedBox.shrink();
+    }
     final round = state.round;
     if (round == JudgeRound.auction) {
       return _auctionPanel(strings, state, isArabic);
@@ -583,8 +586,11 @@ class _JudgeScreenState extends BaseState<JudgeScreen> {
           ],
         );
       case JudgeAuctionStep.bidding:
-      case null:
         return _biddingControls(strings, state);
+      case null:
+        // Between questions, and after the round's last one: the server has
+        // not opened bidding, so a bid would be refused.
+        return const SizedBox.shrink();
     }
   }
 
