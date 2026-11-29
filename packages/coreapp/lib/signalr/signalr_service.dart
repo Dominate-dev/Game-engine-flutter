@@ -57,6 +57,19 @@ class SignalRService {
   final DateTime Function() _now;
   DateTime? _lastServerMessageAt;
 
+  /// Whether the last connect failed because there is no usable sign-in:
+  /// no token at all, or one the server refused (401) that the refresh and
+  /// fallback login could not replace. Reconnecting cannot fix that, so the
+  /// service stops retrying and the connection overlay says so instead of
+  /// "checking the internet connection". Cleared by the next connect that has
+  /// a token, which is what a host's new sign-in triggers.
+  bool get needsSignIn => _needsSignIn;
+  bool _needsSignIn = false;
+
+  /// A start() error that means the server refused the sign-in.
+  static bool _isRefusedSignIn(Object error) =>
+      RegExp(r'\b401\b').hasMatch(error.toString());
+
   HubConnection? _hubConnection;
   /// One hub dispatcher per event name. Re-attached after reconnect.
   final Map<String, void Function(List<Object?>?)> _subscribedEvents = {};
@@ -144,9 +157,11 @@ class SignalRService {
     if (token.isEmpty) {
       AppLogger.log('connect() aborted — token is empty (native guard)');
       _isConnecting = false;
+      _needsSignIn = true;
       _setStatus(SignalRStatus.failed);
       return;
     }
+    _needsSignIn = false;
 
     AppLogger.log('connect() started → $url');
     AppLogger.log(
@@ -224,6 +239,15 @@ class SignalRService {
       if (error is NoInternetException) {
         _hasInternet = false;
         _setStatus(SignalRStatus.disconnectedNoInternet);
+        return;
+      }
+      if (_isRefusedSignIn(error)) {
+        // The client already tried a refresh and the fallback login before
+        // this error surfaced. Sending the same refused token again on a
+        // backoff would only repeat the 401.
+        AppLogger.log('connect() — sign-in refused; waiting for a new one');
+        _needsSignIn = true;
+        _setStatus(SignalRStatus.failed);
         return;
       }
       _setStatus(SignalRStatus.failed);

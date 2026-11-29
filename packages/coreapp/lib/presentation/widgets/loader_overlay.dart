@@ -66,6 +66,8 @@ class _LoaderOverlayState extends ConsumerState<LoaderOverlay> {
           Positioned.fill(
             child: ConnectionLoader(
               onRetry: _reconnectHub,
+              signInExpired:
+                  status == SignalRStatus.failed && service.needsSignIn,
             ),
           ),
       ],

@@ -50,6 +50,9 @@ abstract class AppStrings {
   String get register;
   String get registerSuccess;
   String get reconnectNetworkGame;
+
+  /// The hub refused the sign-in and it could not be renewed.
+  String get signInExpired;
   String get reconnect;
   String get loader;
   String get connectionLoader;

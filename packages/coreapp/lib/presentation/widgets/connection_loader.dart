@@ -18,6 +18,7 @@ class ConnectionLoader extends ConsumerStatefulWidget {
     this.showRetry = false,
     this.onRetry,
     this.retryAfter = const Duration(seconds: 5),
+    this.signInExpired = false,
   });
 
   static const cardRadius = 8.0;
@@ -27,6 +28,11 @@ class ConnectionLoader extends ConsumerStatefulWidget {
   final bool showRetry;
   final VoidCallback? onRetry;
   final Duration retryAfter;
+
+  /// The hub cannot connect because the sign-in is gone. No network check is
+  /// running, so the card says what is wrong and offers Retry at once (it
+  /// helps once the app has signed in again).
+  final bool signInExpired;
 
   @override
   ConsumerState<ConnectionLoader> createState() => _ConnectionLoaderState();
@@ -75,7 +81,8 @@ class _ConnectionLoaderState extends ConsumerState<ConnectionLoader> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
-    final showRetry = _showRetry && widget.onRetry != null;
+    final showRetry =
+        (_showRetry || widget.signInExpired) && widget.onRetry != null;
 
     return Stack(
       children: [
@@ -101,16 +108,19 @@ class _ConnectionLoaderState extends ConsumerState<ConnectionLoader> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(
-                        width: 50,
-                        height: 30,
-                        child: SpinKitThreeBounce(
-                          color: AppColors.onBackground,
-                          size: 30,
+                      if (!widget.signInExpired)
+                        const SizedBox(
+                          width: 50,
+                          height: 30,
+                          child: SpinKitThreeBounce(
+                            color: AppColors.onBackground,
+                            size: 30,
+                          ),
                         ),
-                      ),
                       AppTextView(
-                        strings.reconnectNetworkGame,
+                        widget.signInExpired
+                            ? strings.signInExpired
+                            : strings.reconnectNetworkGame,
                         fontWeight: AppFontWeight.number,
                         fontSize: 16,
                         color: AppColors.onBackground,

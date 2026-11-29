@@ -79,6 +79,9 @@ class EnAppStrings extends AppStrings {
   String get reconnectNetworkGame => 'Please wait, checking the internet\nconnection…';
 
   @override
+  String get signInExpired => 'Your sign-in has expired.\nPlease sign in again.';
+
+  @override
   String get reconnect => 'Reconnect';
 
   @override
