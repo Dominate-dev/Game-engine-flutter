@@ -69,6 +69,16 @@ class _LobbyPrivateGameScreenState extends BaseState<LobbyPrivateGameScreen>
         // `_popGameRoute` pops the topmost route, which at that moment is the
         // dialog itself. Every other way a game finishes in this lobby keeps
         // the silent leave it has always had.
+        //
+        // Until GameCreated/GameJoined has seated a game there is nothing here
+        // to finish: a GameFinished then is the hub's answer to the
+        // CheckPlayerGame every connect sends ("no game on the server"), and
+        // it arrives before the create or join this lobby is waiting on.
+        // Leaving on it sent LeaveGame('all') and closed the lobby before the
+        // join ever went out.
+        if (ref.read(gameControllerProvider).game == null) {
+          return;
+        }
         if (!_creatorLeftShown) {
           unawaited(_leaveLobby());
         }

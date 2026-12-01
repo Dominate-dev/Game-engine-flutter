@@ -676,4 +676,82 @@ void main() {
 
     await unmount(tester);
   });
+
+  // On every connect the engine asks the hub `CheckPlayerGame`, and with no
+  // game on the server the answer is `GameFinished(true)`. Entering a private
+  // game on a hub that is not yet up connects first, so that answer reaches
+  // the lobby *before* the create or join has gone out. Read as "your game
+  // ended", it made the lobby send LeaveGame('all') and close: on the staging
+  // server (2026-12-01) an Android join by code left within a second and the
+  // JoinPrivateGame was never sent.
+  group('GameFinished before the lobby holds a game', () {
+    Future<void> mountUnseatedLobby(
+      WidgetTester tester, {
+      required bool asCreator,
+    }) async {
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            navigatorKey: navigator,
+            home: const Scaffold(body: Text(_previousScreenText)),
+          ),
+        ),
+      );
+      await tester.pump();
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => asCreator
+                ? const GameControllerScreen(privateInterestIds: [88])
+                : const GameControllerScreen(privateGameCode: '4821'),
+          ),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(LobbyPrivateGameScreen), findsOneWidget,
+          reason: 'sanity: the lobby is up while the entry is in flight');
+      expect(container.read(gameControllerProvider).game, isNull,
+          reason: 'sanity: no GameCreated/GameJoined has arrived yet');
+    }
+
+    for (final asCreator in [false, true]) {
+      final entry = asCreator ? 'creating' : 'joining by code';
+
+      testWidgets('$entry: the lobby stays and sends no LeaveGame',
+          (tester) async {
+        await mountUnseatedLobby(tester, asCreator: asCreator);
+
+        await gameFinished(tester);
+        await settle(tester);
+
+        expect(signalR.invocations, isNot(contains(PlayGameHubEvents.leaveGame)));
+        expect(find.byType(LobbyPrivateGameScreen), findsOneWidget);
+        expect(find.text(_previousScreenText), findsNothing);
+
+        await unmount(tester);
+      });
+
+      testWidgets('$entry: the game that then arrives is seated as usual',
+          (tester) async {
+        await mountUnseatedLobby(tester, asCreator: asCreator);
+        await gameFinished(tester);
+        await settle(tester);
+
+        notifier().applySessionEvent(
+          asCreator
+              ? PlayGameHubEvents.gameCreated
+              : PlayGameHubEvents.gameJoined,
+          _privateGame(),
+        );
+        await tester.pump();
+
+        expect(container.read(gameControllerProvider).game?.id, _gameId);
+        expect(find.byType(LobbyPrivateGameScreen), findsOneWidget);
+
+        await unmount(tester);
+      });
+    }
+  });
 }
