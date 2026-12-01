@@ -36,6 +36,7 @@ extension PrivateLobbyHandler on GameController {
     // Any create the previous entry still owed ends here too — a fresh entry
     // will record its own ids.
     _pendingPrivateInterestIds = null;
+    _pendingPrivateJoinCode = null;
     // The previous session's leave must not suppress this one's dispatches.
     // `_leftGame` is otherwise never cleared because a controller is normally
     // per-entry, but a host that keeps one cached FlutterEngine across entries
@@ -136,6 +137,17 @@ extension PrivateLobbyHandler on GameController {
   Future<bool> joinPrivateGame(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty || _didJoinPrivateGame || _s.result != null || _leftGame) {
+      return false;
+    }
+    // Recorded before the gate below, as createPrivateGame does: a join
+    // deferred because the hub is down is still owed, and onRecovered
+    // re-issues it from this.
+    _pendingPrivateJoinCode = trimmed;
+    if (!ref.read(signalRServiceProvider).isConnected) {
+      AppLogger.log(
+        'GameController — ${PlayGameHubEvents.joinPrivateGame} deferred, '
+        'hub not connected; waiting for the entry connect to land',
+      );
       return false;
     }
     _didJoinPrivateGame = true;

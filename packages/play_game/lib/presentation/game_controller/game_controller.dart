@@ -92,6 +92,12 @@ class GameController extends AutoDisposeNotifier<GameSessionState> {
   /// [PrivateLobbyHandler.enterPrivateLobby], set when a create is first
   /// attempted.
   List<int>? _pendingPrivateInterestIds;
+
+  /// The code the join entry asked for, kept for the same reason as
+  /// [_pendingPrivateInterestIds]: a join attempted while the hub was down
+  /// is still owed, and onRecovered re-issues it from here. Null whenever no
+  /// join is owed.
+  String? _pendingPrivateJoinCode;
   Timer? _meEmoteTimer;
   Timer? _opponentEmoteTimer;
 
@@ -1068,6 +1074,15 @@ class GameController extends AutoDisposeNotifier<GameSessionState> {
         !_didCreatePrivateGame &&
         pendingInterestIds != null) {
       await createPrivateGame(pendingInterestIds);
+    }
+    // And the join entry's, which had no retry at all: a code entered while
+    // the hub was down was simply lost, leaving the joiner in a lobby that
+    // never filled while the host waited for them.
+    final pendingJoinCode = _pendingPrivateJoinCode;
+    if (state.phase == GamePhase.lobbyPrivate &&
+        !_didJoinPrivateGame &&
+        pendingJoinCode != null) {
+      await joinPrivateGame(pendingJoinCode);
     }
   }
 

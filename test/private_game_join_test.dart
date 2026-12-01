@@ -65,6 +65,27 @@ class _FailingSignalRService extends _FakeSignalRService {
   }
 }
 
+/// A hub that is down until [connected] is set, as on a phone whose game
+/// connection dropped before the player entered the code. `invoke` on a hub
+/// that is not connected sends nothing, which is what the real one does.
+class _OfflineSignalRService extends _FakeSignalRService {
+  bool connected = false;
+
+  @override
+  bool get hasLiveConnection => connected;
+
+  @override
+  bool get isConnected => connected;
+
+  @override
+  Future<bool> invoke(String methodName, {List<Object?>? args}) async {
+    if (!connected) {
+      return false;
+    }
+    return super.invoke(methodName, args: args);
+  }
+}
+
 class _FakeHubBindings extends PlayGameHubBindings {
   _FakeHubBindings(super.signalR);
 
@@ -207,14 +228,20 @@ void main() {
   List<({String method, List<Object?>? args})> callsTo(String method) =>
       signalR.invocations.where((i) => i.method == method).toList();
 
-  Future<void> newContainer({bool failingDispatch = false}) async {
+  Future<void> newContainer({
+    bool failingDispatch = false,
+    bool offline = false,
+  }) async {
     SharedPreferences.setMockInitialValues({
       'user_id': _localId,
       'app_language': AppLanguage.english,
     });
     final prefs = await SharedPrefsService.init();
-    signalR =
-        failingDispatch ? _FailingSignalRService() : _FakeSignalRService();
+    signalR = offline
+        ? _OfflineSignalRService()
+        : failingDispatch
+            ? _FailingSignalRService()
+            : _FakeSignalRService();
     container = ProviderContainer(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
@@ -384,6 +411,66 @@ void main() {
       expect(await notifier().joinPrivateGame(_code), isTrue);
       expect(await notifier().createPrivateGame(const [_interestId]), isTrue,
           reason: 'separate flags — one flow must not suppress the other');
+    });
+  });
+
+  // A create sent while the hub is down is remembered and re-sent when the
+  // connection lands (onRecovered). A join was not: invoke returned false,
+  // nothing re-sent it, and the joiner sat in "Waiting for player to join"
+  // while the host waited for them. Seen on staging 2026-12-01 from Android:
+  // the hub flapped as the code was entered and JoinPrivateGame never reached
+  // the server.
+  group('a join owed while the hub is down', () {
+    _OfflineSignalRService offlineHub() => signalR as _OfflineSignalRService;
+
+    test('goes out once when the connection lands', () async {
+      await newContainer(offline: true);
+      notifier().enterPrivateLobby();
+
+      expect(await notifier().joinPrivateGame(_code), isFalse);
+      expect(callsTo(PlayGameHubEvents.joinPrivateGame), isEmpty,
+          reason: 'sanity: nothing can leave a hub that is down');
+
+      offlineHub().connected = true;
+      await notifier().onRecovered();
+
+      final calls = callsTo(PlayGameHubEvents.joinPrivateGame);
+      expect(calls, hasLength(1));
+      expect(calls.single.args, [_code]);
+    });
+
+    test('is not re-sent once a join has gone out', () async {
+      await newContainer();
+      notifier().enterPrivateLobby();
+      expect(await notifier().joinPrivateGame(_code), isTrue);
+
+      await notifier().onRecovered();
+
+      expect(callsTo(PlayGameHubEvents.joinPrivateGame), hasLength(1));
+    });
+
+    test('is not carried into a new private lobby', () async {
+      await newContainer(offline: true);
+      notifier().enterPrivateLobby();
+      await notifier().joinPrivateGame(_code);
+
+      notifier().enterPrivateLobby();
+      offlineHub().connected = true;
+      await notifier().onRecovered();
+
+      expect(callsTo(PlayGameHubEvents.joinPrivateGame), isEmpty);
+    });
+
+    test('is dropped when the player leaves first', () async {
+      await newContainer(offline: true);
+      notifier().enterPrivateLobby();
+      await notifier().joinPrivateGame(_code);
+      await notifier().leaveGame();
+
+      offlineHub().connected = true;
+      await notifier().onRecovered();
+
+      expect(callsTo(PlayGameHubEvents.joinPrivateGame), isEmpty);
     });
   });
 
