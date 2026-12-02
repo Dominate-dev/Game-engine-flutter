@@ -21,7 +21,7 @@ const _localId = '91';
 const _opponentId = '211403';
 const _gameId = 'private-1';
 
-const _enTerminated = 'Creator has terminated the game';
+const _enTerminated = 'The host ended the game';
 const _arTerminated = 'قام مُنشئ الملعب بإنهاء اللعبة';
 
 /// The screen the lobby was opened from, so its restoration is observable.

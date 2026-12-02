@@ -250,12 +250,12 @@ void main() {
   });
 
   group('Auction bidding prompt', () {
-    // 'How many answers can you answer in 30 seconds?'
+    // 'How many answers can you give in 30 seconds?'
     final prompt = en.howManyAnswersPrompt(_auctionAnswerTimeout);
 
     test('the exact generated string is the audited one and is unmodified',
         () {
-      expect(prompt, 'How many answers can you answer in 30 seconds?');
+      expect(prompt, 'How many answers can you give in 30 seconds?');
       expect(prompt.endsWith('seconds?'), isTrue);
     });
 

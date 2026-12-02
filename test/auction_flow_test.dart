@@ -296,7 +296,7 @@ void main() {
     expect(session().currentScore, isNull,
         reason: 'the bidding phase reset clears the answer-phase scores');
     expect(session().game?.isTimerStarted, isFalse);
-    expect(find.text('Bidding'), findsOneWidget, reason: 'bidding UI');
+    expect(find.text('Bid'), findsOneWidget, reason: 'bidding UI');
 
     // ── 2. the opponent holds the first turn ────────────────────────────
     expect(session().isMyTurn, isFalse);
@@ -319,7 +319,7 @@ void main() {
     await pickNumber(tester);
     expect(pickerText(tester), '2', reason: 'the picker floor');
 
-    await tester.tap(find.text('Bidding'));
+    await tester.tap(find.text('Bid'));
     await tester.pump();
 
     expect(signalR.named(PlayGameHubEvents.bid), hasLength(1));
@@ -361,7 +361,7 @@ void main() {
     expect(signalR.named(PlayGameHubEvents.pass).single.args, ['g1']);
     expect(session().auctionPhase, AuctionPhase.bidding,
         reason: 'the phase waits for the server');
-    expect(find.text('Bidding'), findsOneWidget);
+    expect(find.text('Bid'), findsOneWidget);
 
     // ── 12-14. the server opens the answer phase ────────────────────────
     await answerPhaseStarted(tester, _localId, 2);
@@ -374,7 +374,7 @@ void main() {
     expect(notifier().isAuctionAnswerer, isTrue);
     expect(session().goalScore, 2, reason: 'the winning bid');
     expect(session().currentScore, 0);
-    expect(find.text('Bidding'), findsNothing, reason: 'answer UI now');
+    expect(find.text('Bid'), findsNothing, reason: 'answer UI now');
     expect(find.text('0/2'), findsOneWidget);
     // Chips stay locked until a countdown is running (shared rule).
     expect(find.text('a1'), findsNothing,
@@ -455,7 +455,7 @@ void main() {
     expect(next.auctionResult, AuctionResult.none);
     expect(next.isBiding, isTrue, reason: 'raising is open again');
     expect(next.isMyTurn, isFalse, reason: 'the server named the opponent');
-    expect(find.text('Bidding'), findsOneWidget, reason: 'bidding UI is back');
+    expect(find.text('Bid'), findsOneWidget, reason: 'bidding UI is back');
     expect(pickerText(tester), isEmpty, reason: 'the field starts empty');
 
     // the countdown only runs again on the authoritative event
@@ -484,7 +484,7 @@ void main() {
       await biddingPhaseStarted(tester);
       await settleOverlays(tester);
 
-      await tester.tap(find.text('Bidding'));
+      await tester.tap(find.text('Bid'));
       await tester.pump();
 
       expect(
@@ -508,7 +508,7 @@ void main() {
 
       // A disconnected hub: invoke returns false, nothing left the device.
       signalR.connected = false;
-      await tester.tap(find.text('Bidding'));
+      await tester.tap(find.text('Bid'));
       await tester.pump();
 
       expect(signalR.named(PlayGameHubEvents.bid), isEmpty);
@@ -517,7 +517,7 @@ void main() {
 
       // Reconnected: the same number goes out and only then is cleared.
       signalR.connected = true;
-      await tester.tap(find.text('Bidding'));
+      await tester.tap(find.text('Bid'));
       await tester.pump();
 
       expect(signalR.named(PlayGameHubEvents.bid), hasLength(1));

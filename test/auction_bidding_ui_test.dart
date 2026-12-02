@@ -185,7 +185,7 @@ void main() {
         (tester) async {
       await pumpBidding(tester);
 
-      expect(find.text('Bidding'), findsOneWidget);
+      expect(find.text('Bid'), findsOneWidget);
       expect(find.text('Take the turn'), findsOneWidget);
     });
 
@@ -193,7 +193,7 @@ void main() {
         (tester) async {
       await pumpBidding(tester);
 
-      expect(opacityOf(tester, 'Bidding'), 1,
+      expect(opacityOf(tester, 'Bid'), 1,
           reason: 'the empty case is answered by the tap, not by disabling');
     });
 
@@ -201,7 +201,7 @@ void main() {
         (tester) async {
       await pumpBidding(tester);
 
-      await tester.tap(find.text('Bidding'));
+      await tester.tap(find.text('Bid'));
       await tester.pump();
 
       expect(
@@ -218,7 +218,7 @@ void main() {
     testWidgets('Bid is dead when it is not my turn', (tester) async {
       await pumpBidding(tester, currentTurn: _opponentId);
 
-      expect(opacityOf(tester, 'Bidding'), 0.4);
+      expect(opacityOf(tester, 'Bid'), 0.4);
     });
 
     testWidgets('Take the turn is dead until someone has bid', (tester) async {
@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text('Bidding'));
+      await tester.tap(find.text('Bid'));
       await tester.pump();
 
       final bids = signalR.invocations
@@ -283,7 +283,7 @@ void main() {
 
       expect(signalR.passes, hasLength(1), reason: 'Pass was dispatched');
       expect(signalR.passes.single.args, ['g1']);
-      expect(find.text('Bidding'), findsOneWidget,
+      expect(find.text('Bid'), findsOneWidget,
           reason: 'the panel waits for AuctionAnswerPhaseStarted');
     });
 
@@ -293,7 +293,7 @@ void main() {
       await bidded(tester, _opponentId, 3);
       await tester.tap(find.text('Take the turn'));
       await tester.pump();
-      expect(find.text('Bidding'), findsOneWidget);
+      expect(find.text('Bid'), findsOneWidget);
 
       notifier().applyAuctionEvent(
         PlayGameHubEvents.auctionAnswerPhaseStarted,
@@ -301,7 +301,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Bidding'), findsNothing);
+      expect(find.text('Bid'), findsNothing);
       expect(find.text('Take the turn'), findsNothing);
     });
   });
@@ -424,7 +424,7 @@ void main() {
       await pumpAfterBiddingBegan(tester);
 
       expect(find.byType(RoundLottieDialog), findsOneWidget);
-      expect(find.text('Start\nIncreasing'), findsOneWidget);
+      expect(find.text('Start\nbidding'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
@@ -439,7 +439,7 @@ void main() {
       await pumpBidding(tester, settleStartIncreasing: false);
       await tester.pump();
 
-      expect(find.text('Start\nIncreasing'), findsOneWidget);
+      expect(find.text('Start\nbidding'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
@@ -487,7 +487,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Start\nIncreasing'), findsOneWidget);
+      expect(find.text('Start\nbidding'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 2000));
       await tester.pump();
       // Fast pacing fades a closed banner out before it leaves the tree.

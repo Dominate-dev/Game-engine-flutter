@@ -77,7 +77,7 @@ class ArAppStrings extends AppStrings {
   String get registerSuccess => 'تم التسجيل بنجاح';
 
   @override
-  String get reconnectNetworkGame => 'يرجى الانتظار, يتم\nالآن التحقق من اتصال\nالإنترنت…';
+  String get reconnectNetworkGame => 'يرجى الانتظار، يتم\nالآن التحقق من اتصال\nالإنترنت…';
 
   @override
   String get signInExpired => 'انتهت صلاحية تسجيل الدخول.\nيرجى تسجيل الدخول مرة أخرى.';

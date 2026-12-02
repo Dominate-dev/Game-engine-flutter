@@ -27,10 +27,10 @@ class EnPlayGameStrings extends PlayGameStrings {
 
   @override
   String get playerReplaceHint =>
-      "The player will be replaced if they don't click I'm ready";
+      'The player will be replaced if they don\'t tap "I\'m ready"';
 
   @override
-  String get readyCountdownHint => "Click I'm ready before\nthe countdown ends";
+  String get readyCountdownHint => 'Tap "I\'m ready" before\nthe countdown ends';
 
   @override
   String get pitchNumber => 'Field number';
@@ -89,7 +89,7 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get breakerRoundHeading => 'Round: Tiebreaker';
 
   @override
-  String get bidding => 'Bidding';
+  String get bidding => 'Bid';
 
   @override
   String get takeTheTurn => 'Take the turn';
@@ -101,7 +101,7 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get choose => 'Choose';
 
   @override
-  String get howManyAnswersPrefix => 'How many answers can you answer in';
+  String get howManyAnswersPrefix => 'How many answers can you give in';
 
   @override
   String get secondAuction => 'seconds?';
@@ -113,14 +113,14 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get strike => 'Strike';
 
   @override
-  String get timeout => 'Timeout';
+  String get timeout => "Time's up";
 
   @override
-  String get startTimer => 'Start Timer';
+  String get startTimer => 'Timer started';
 
   @override
   @override
-  String get startIncreasing => 'Start\nIncreasing';
+  String get startIncreasing => 'Start\nbidding';
 
   @override
   String get skip => 'Skip';
@@ -139,7 +139,7 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get youAreFastest => 'You’re\nthe fastest!';
 
   @override
-  String get opponentIsFastest => 'He’s\nthe fastest!';
+  String get opponentIsFastest => 'Your opponent\nis the fastest!';
 
   @override
   String get yourTurnNowLabel => 'Your turn\nnow';
@@ -171,13 +171,13 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get bellRoundTitle => 'Bell';
 
   @override
-  String get comeBackRoundTitle => 'Come Back';
+  String get comeBackRoundTitle => 'Comeback';
 
   @override
   String get breakerRoundTitle => 'Tiebreaker';
 
   @override
-  String get finishRoundTitle => 'Finish round';
+  String get finishRoundTitle => 'Round over';
 
   @override
   String get readyGameTitle => 'Get ready,\nthe next round will start soon';
@@ -201,7 +201,7 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get lossMessage => 'Better luck next time.';
 
   @override
-  String get goodLuck => 'Good luck';
+  String get goodLuck => 'Hard luck!';
 
   @override
   String get theGameIsOver => 'The game is over';
@@ -240,5 +240,5 @@ class EnPlayGameStrings extends PlayGameStrings {
   String get wrongGameCode => 'This game does not exist';
 
   @override
-  String get creatorTerminatedGame => 'Creator has terminated the game';
+  String get creatorTerminatedGame => 'The host ended the game';
 }

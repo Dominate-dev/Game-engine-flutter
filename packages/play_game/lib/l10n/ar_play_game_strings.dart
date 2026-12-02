@@ -14,7 +14,7 @@ class ArPlayGameStrings extends PlayGameStrings {
 
   @override
   String get areYouSureYouWantToGoOut =>
-      'هل انت متأكد من انك تريد الخروج؟';
+      'هل أنت متأكد من أنك تريد الخروج؟';
 
   @override
   String get generalGame => 'لعبة عامة';
@@ -26,10 +26,10 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get iAmReady => 'أنا مستعد';
 
   @override
-  String get playerReplaceHint => 'سيتم استبدال اللاعب\nاذا لم يضغط انا مستعد';
+  String get playerReplaceHint => 'سيتم استبدال اللاعب\nإذا لم يضغط "أنا مستعد"';
 
   @override
-  String get readyCountdownHint => 'اضغط انا مستعد\nقبل انتهاء العد التنازلي';
+  String get readyCountdownHint => 'اضغط "أنا مستعد"\nقبل انتهاء العد التنازلي';
 
   @override
   String get pitchNumber => 'رقم الملعب';
@@ -62,11 +62,11 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get passAlert => 'انتبه! يمكنك استعمال زر باس مرة واحدة فقط';
 
   @override
-  String get report => 'ابلاغ';
+  String get report => 'إبلاغ';
 
   @override
   String reportEmailSubject(String questionId) {
-    return ' يوجد خطأ في السؤال رقم : $questionId';
+    return 'يوجد خطأ في السؤال رقم: $questionId';
   }
 
   @override
@@ -94,13 +94,13 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get takeTheTurn => 'خذ الدور';
 
   @override
-  String get chooseTheNumberOfAnswers => 'اختر عدد الاجابات';
+  String get chooseTheNumberOfAnswers => 'اختر عدد الإجابات';
 
   @override
-  String get choose => 'اختيار';
+  String get choose => 'اختر';
 
   @override
-  String get howManyAnswersPrefix => 'كم اجابة تستطيع الاجابة عليها في';
+  String get howManyAnswersPrefix => 'كم إجابة تستطيع أن تذكر خلال';
 
   @override
   String get secondAuction => 'ثانية؟';
@@ -112,7 +112,7 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get strike => 'سترايك';
 
   @override
-  String get timeout => 'إنتهى الوقت';
+  String get timeout => 'انتهى الوقت';
 
   @override
   String get startTimer => 'بدأ الوقت';
@@ -125,20 +125,20 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get skip => 'تخطي';
 
   @override
-  String get correctAnswer => 'اجابة صحيحة';
+  String get correctAnswer => 'إجابة صحيحة';
 
   @override
   String correctAnswerMessage(String playerName) =>
-      'أجاب $playerName اجابة صحيحة';
+      'أجاب $playerName إجابة صحيحة';
 
   @override
   String get wrongAnswer => 'إجابة خاطئة';
 
   @override
-  String get youAreFastest => 'انت الأسرع!';
+  String get youAreFastest => 'أنت الأسرع!';
 
   @override
-  String get opponentIsFastest => 'هو الأسرع!';
+  String get opponentIsFastest => 'منافسك هو الأسرع!';
 
   @override
   String get yourTurnNowLabel => 'دورك\nالآن';
@@ -149,12 +149,12 @@ class ArPlayGameStrings extends PlayGameStrings {
   @override
   String attemptsWarning(int count) {
     if (count == 1) {
-      return 'انتبه! لديك محاوله فقط للاجابه';
+      return 'انتبه! لديك محاولة واحدة فقط للإجابة';
     }
     if (count == 2) {
-      return 'انتبه! لديك محاولتين  فقط للإجابة';
+      return 'انتبه! لديك محاولتان فقط للإجابة';
     }
-    return 'انتبه! لديك $count محاولات فقط للاجابه';
+    return 'انتبه! لديك $count محاولات فقط للإجابة';
   }
 
   @override
@@ -182,13 +182,13 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get finishRoundTitle => 'انتهت الجولة';
 
   @override
-  String get readyGameTitle => 'إستعد, ستبدأ الجولة التالية بعد قليل';
+  String get readyGameTitle => 'استعد، ستبدأ الجولة التالية بعد قليل';
 
   @override
-  String get winTitle => 'انت الفائز!';
+  String get winTitle => 'أنت الفائز!';
 
   @override
-  String get winMessage => 'تهانينا! ، لقد فزت في التحدي';
+  String get winMessage => 'تهانينا! لقد فزت في التحدي';
 
   @override
   String get rewards => 'المكافآت';
@@ -206,7 +206,7 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get goodLuck => 'حظاً أوفر';
 
   @override
-  String get theGameIsOver => 'تم انهاء اللعبة';
+  String get theGameIsOver => 'تم إنهاء اللعبة';
 
   @override
   String get back => 'رجوع';
@@ -230,7 +230,7 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get buy => 'شراء';
 
   @override
-  String get areYouSureYouWantToBuy => 'هل انت متاكد من انك تريد الشراء';
+  String get areYouSureYouWantToBuy => 'هل أنت متأكد من أنك تريد الشراء؟';
 
   @override
   String get confirm => 'تأكيد';

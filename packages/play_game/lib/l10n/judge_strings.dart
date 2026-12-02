@@ -105,14 +105,14 @@ class _EnJudgeStrings extends JudgeStrings {
   @override
   String pointTo(String name) => 'Point to $name';
   @override
-  String get noAnswersLeft => 'All listed answers given';
+  String get noAnswersLeft => 'All listed answers were given';
   @override
   String roundName(int roundType) => switch (roundType) {
     1 => 'What do you know?',
     2 => 'Auction',
     3 => 'Bell',
     4 => 'Comeback',
-    5 => 'Tie breaker',
+    5 => 'Tiebreaker',
     6 => 'Impossible',
     _ => '',
   };
