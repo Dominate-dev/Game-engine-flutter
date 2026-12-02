@@ -99,9 +99,11 @@ void main() {
       expect(ar.attemptsWarning(3), 'انتبه! لديك 3 محاولات فقط للإجابة');
     });
 
-    test('the button name is quoted inside a sentence', () {
-      expect(ar.readyCountdownHint, 'اضغط "أنا مستعد"\nقبل انتهاء العد التنازلي');
-      expect(ar.playerReplaceHint, 'سيتم استبدال اللاعب\nإذا لم يضغط "أنا مستعد"');
+    test('the button is named without quotes, which misplace in RTL', () {
+      // Straight quotes at the edge of a right-to-left line were drawn at
+      // the wrong end (seen on iOS: "اضغط "أنا مستعد). "زر" names the button.
+      expect(ar.readyCountdownHint, 'اضغط زر أنا مستعد\nقبل انتهاء العد التنازلي');
+      expect(ar.playerReplaceHint, 'سيتم استبدال اللاعب\nإذا لم يضغط زر أنا مستعد');
     });
 
     test('no stray punctuation or spaces', () {

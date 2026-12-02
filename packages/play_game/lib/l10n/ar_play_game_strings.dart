@@ -26,10 +26,10 @@ class ArPlayGameStrings extends PlayGameStrings {
   String get iAmReady => 'أنا مستعد';
 
   @override
-  String get playerReplaceHint => 'سيتم استبدال اللاعب\nإذا لم يضغط "أنا مستعد"';
+  String get playerReplaceHint => 'سيتم استبدال اللاعب\nإذا لم يضغط زر أنا مستعد';
 
   @override
-  String get readyCountdownHint => 'اضغط "أنا مستعد"\nقبل انتهاء العد التنازلي';
+  String get readyCountdownHint => 'اضغط زر أنا مستعد\nقبل انتهاء العد التنازلي';
 
   @override
   String get pitchNumber => 'رقم الملعب';
